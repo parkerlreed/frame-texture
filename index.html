@@ -135,7 +135,7 @@ main{position:relative;overflow:auto;background:#0d0e11 repeating-conic-gradient
 <div id="pv">
   <div id="pvBar">
     <label><input id="lit" type="checkbox"> Lit (SteamVR's dashboard draws it unlit)</label>
-    <label><input id="spin" type="checkbox" checked> Turn</label>
+    <label><input id="spin" type="checkbox"> Turn</label>
   </div>
   <div id="pvMsg">The 3D preview appears once the folder's models/ are loaded.</div>
 </div>
@@ -470,10 +470,14 @@ function buildModel() {
     g.traverse(m => { if (m.isMesh) { m.material = $('lit').checked ? mats.lit : mats.unlit; m.geometry.computeVertexNormals(); } });
     model.add(g);
   }
+  // stood up: OpenVR's controller lies along +z (the grip) with its top on +y;
+  // turned so the head (the stick) is up and its face looks at the camera
+  model.rotation.x = Math.PI / 2;
+  model.updateMatrixWorld(true);
   // centred and framed
   const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
   model.position.sub(c); scene.add(model);
-  cam.position.set(0, r * 0.6, r * 3.6); cam.near = r / 100; cam.far = r * 50; cam.updateProjectionMatrix();
+  cam.position.set(0, r * 0.25, r * 3.6); cam.near = r / 100; cam.far = r * 50; cam.updateProjectionMatrix();
   controls.target.set(0, 0, 0); controls.update();
   modelSide = side; $('pvMsg').style.display = 'none'; dirty = true;
 }
