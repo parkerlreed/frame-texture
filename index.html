@@ -494,7 +494,8 @@ function buildModel() {
   for (const [part, text] of Object.entries(objs)) {
     if (part === 'status') continue;
     const g = loader.parse(text);
-    g.traverse(m => { if (m.isMesh) { m.material = $('lit').checked ? mats.lit : mats.unlit; m.geometry.computeVertexNormals(); } });
+    // the model's own smooth normals (its vn lines); recomputing them here made every triangle flat
+    g.traverse(m => { if (m.isMesh) m.material = $('lit').checked ? mats.lit : mats.unlit; });
     model.add(g);
   }
   // stood up: OpenVR's controller lies along +z (the grip) with its top on +y;
